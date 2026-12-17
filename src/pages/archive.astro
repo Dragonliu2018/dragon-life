@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { posts } from '../data/article-modules';
+const categories = [...new Set(posts.flatMap(p => p.category))];
+const years = [...new Set(posts.map(p => p.date.slice(0,4)))];
+---
+<BaseLayout title="归档">
+  <main class="wrap">
+    <h1>文章归档</h1>
+    <nav aria-label="按分类筛选">
+      <a href="?">全部</a>
+      {categories.map(c => <a href={'?category='+encodeURIComponent(c)}>{c}</a>)}
+    </nav>
+    {years.map(year => <section>
+      <h2>{year}</h2>
+      {posts.filter(p => p.date.startsWith(year)).map(p =>
+        <a href={p.href} data-categories={JSON.stringify(p.category)}>
+          <time>{p.date.slice(5,10)}</time>{p.title}
+        </a>)}
+    </section>)}
+  </main>
+</BaseLayout>
+<script>
+  const category = new URLSearchParams(location.search).get('category');
+  const filters = [...document.querySelectorAll<HTMLAnchorElement>('main nav a')];
+  const active = filters.find(a => new URL(a.href).searchParams.get('category') === category) ?? filters[0];
+  active.setAttribute('aria-current','page');
+  if (active !== filters[0]) {
+    for (const a of document.querySelectorAll<HTMLElement>('[data-categories]')) {
+      a.hidden = !JSON.parse(a.dataset.categories!).includes(category);
+    }
+    for (const section of document.querySelectorAll('section')) section.hidden = !section.querySelector('a:not([hidden])');
+  }
+</script>
+<style>
+  main { max-width:780px; padding-block:6vh 12vh }
+  h1 { font-size:clamp(32px,5vw,48px) }
+  nav { display:flex; gap:12px 26px; color:var(--sub); flex-wrap:wrap; margin-top:30px }
+  h2 { margin:48px 0 12px; font-size:26px }
+  section a:not([hidden]) { display:flex; align-items:baseline; border-top:1px solid var(--line); padding:19px 0; font:600 20px/1.6 var(--serif) }
+  time { flex:none; color:var(--sub); margin-right:24px; font:14px var(--mono) }
+</style>

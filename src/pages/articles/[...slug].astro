@@ -1,0 +1,12 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { markdownEntries, type MarkdownModule } from '../../data/article-modules';
+
+export function getStaticPaths() {
+  return markdownEntries.map(({slug, module}) => ({params:{slug}, props:{post:module}}));
+}
+interface Props { post: MarkdownModule }
+const {post} = Astro.props;
+const Content = post.default as import('astro').MarkdownInstance<Record<string, unknown>>['Content'];
+---
+<ArticleLayout frontmatter={post.frontmatter} headings={post.getHeadings?.() ?? []}><Content /></ArticleLayout>

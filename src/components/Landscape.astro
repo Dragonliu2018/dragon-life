@@ -1,0 +1,71 @@
+---
+// A fixed seed keeps the ridgelines and lake reflections identical on every build.
+let seed = 72;
+function random() {
+  seed = seed * 16807 % 2147483647;
+  return seed / 2147483647;
+}
+function ridge(heights: number[], bottom: number) {
+  function split(x:number, y:number, end:number, next:number):string {
+    if (end-x < 3) return 'L'+end+' '+Math.round(next);
+    const mid = (x+end)/2;
+    const h = (y+next)/2 + (random()-.5)*Math.pow(end-x,.75);
+    return split(x,y,mid,h) + split(mid,h,end,next);
+  }
+  return 'M0 '+heights[0]+heights.slice(1).map((h,i)=>split(i*80,heights[i],(i+1)*80,h)).join('')+'V'+bottom+'H0Z';
+}
+const ridges = [
+  ridge([248,180,195,144,158,110,139,93,140,115,86,140],232),
+  ridge([221,211,160,205,192,171,146,170,111,89,35,60],240),
+  ridge([199,177,189,151,188,228,201,198,163,138,93,106],248),
+  ridge([256,212,200,210,233,243,240,211,184,177,146,110],253),
+];
+const ripples = Array.from({length:145}, () => ({
+  x: Math.round(random()*880), y: Math.round(245+random()*108), w: Math.round(6+random()*86),
+}));
+---
+<svg viewBox="0 0 880 370" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="fog" x2="0" y2="1">
+      <stop stop-color="#52746b"/><stop offset="1" stop-color="#e9e9d8"/>
+    </linearGradient>
+    <linearGradient id="lake" x2="0" y2="1">
+      <stop stop-color="#aabab0" stop-opacity=".86"/><stop offset="1" stop-color="#d2d8c9" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fade">
+      <stop stop-color="white" stop-opacity="0"/><stop offset=".46" stop-color="white"/>
+    </linearGradient>
+    <mask id="mist"><rect width="880" height="370" fill="url(#fade)"/></mask>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="3" stitchTiles="stitch"/></filter>
+    <path id="pine" d="M0 0v-49m0 3-5 10 5-3 5 3-5-10m0 6-10 14 9-4 10 3-9-13m0 9-14 15 13-5 15 5-14-15m0 8-16 15 15-5 17 5-16-15" stroke="#25443c" fill="#25443c"/>
+  </defs>
+  <g mask="url(#mist)">
+    <circle cx="468" cy="110" r="63" fill="#d76b4d"/>
+    {ridges.map((d,i) => <path d={d} fill={i===3?'#45655c':'url(#fog)'} opacity={[.39,.66,.85,.82][i]}/>)}
+    <path fill="url(#lake)" d="M0 236H880V370H0Z"/>
+    <g stroke="#fffef4" stroke-width="1.4" opacity=".72">
+      {ripples.map(r => <path d={'M'+r.x+' '+r.y+'h'+r.w} />)}
+    </g>
+    <path fill="#314e43" d="M880 158Q801 181 765 207T678 236L728 240 610 259 880 264Z"/>
+    {Array.from({length:34},(_,i) => {
+      const x=679+6*i;
+      const y=Math.round(241-i*1.15-random()*12);
+      return <use href="#pine" transform={'translate('+x+' '+y+') scale('+(.23+random()*(i+3)/23).toFixed(2)+')'} />;
+    })}
+    <path fill="#243f36" d="M880 215Q786 223 759 249L683 260 843 263 773 272 880 277Z"/>
+    <g transform="translate(510 289)">
+      <path fill="#263c36" d="M-48-6Q0 0 42-9L31 0H-36Z"/>
+      <path d="M2-4V-84M-25-6 2-78 29-6" stroke="#263c36" fill="none"/>
+      <path d="M0-79Q-35-41-32-14L0-10ZM5-72 26-15 5-10Z" fill="#fff9e4" stroke="#9c8060"/>
+      <path d="M-36 6h61m-43 5h53m-43 6h21" stroke="#334c43" opacity=".5"/>
+    </g>
+    <g fill="none" stroke="#344f43" stroke-width="1.8" stroke-linecap="round">
+      <path d="M294 97q10-2 15 5 3-8 11-10m-47 23q8 0 11 4 2-5 8-6m44-26q7-1 10 3 3-6 9-7"/>
+    </g>
+    <rect width="880" height="370" filter="url(#grain)" opacity=".22" style="mix-blend-mode:multiply"/>
+  </g>
+</svg>
+<style>
+  svg { width:80%; height:auto; position:absolute; right:0; bottom:0; z-index:-1; pointer-events:none }
+  @media(max-width:760px) { svg { width:115%; mask-image:linear-gradient(transparent,#000 14%) } }
+</style>

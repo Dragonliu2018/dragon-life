@@ -1,0 +1,29 @@
+---
+import '../styles/site.css';
+import Search from '../components/Search.astro';
+interface Props { title?: string; description?: string; }
+const { title, description = '记下看过的展、走过的路，和日常里值得回味的小事。' } = Astro.props;
+const home = import.meta.env.BASE_URL;
+const archive = home + 'archive/';
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title ? title + " · Dragon's Life" : "Dragon's Life · 浮生小记"}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href={home + 'favicon.svg'} type="image/svg+xml" />
+  </head>
+  <body>
+    <nav class="nav wrap" aria-label="主要导航">
+      <a class="brand" href={home}><img src={home+'favicon.svg'} width="39" height="36" alt="" />Dragon's Life</a>
+      <a href={home} aria-current={Astro.url.pathname === home ? 'page' : undefined}>首页</a>
+      <a href={archive} aria-current={Astro.url.pathname === archive ? 'page' : undefined}>归档</a>
+      <a class="tech" href="https://dragonliu2018.github.io/">技术博客 ↗</a>
+      <Search />
+    </nav>
+    <slot />
+  </body>
+</html>

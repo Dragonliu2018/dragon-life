@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Landscape from '../components/Landscape.astro';
+import { Image } from 'astro:assets';
+import { posts } from '../data/article-modules';
+const pictures = import.meta.glob<{default:ImageMetadata}>('../content/articles/**/*.{jpg,jpeg,png,webp}');
+const entries = await Promise.all(posts.map(async post => {
+  const loader = post.cover && pictures['../content/articles/'+post.slug+'/'+post.cover];
+  if (post.cover && !loader) throw new Error('Missing cover for ' + post.slug);
+  return { ...post, picture: loader ? (await loader()).default : null };
+}));
+const archive = import.meta.env.BASE_URL + 'archive/';
+---
+<BaseLayout>
+  <main class="wrap">
+    <header>
+      <Landscape />
+      <h1>浮生小记<span aria-hidden="true">生活</span></h1>
+      <p>看展，读书，去远方。<br/>也记下寻常日子里的好时光。</p>
+    </header>
+    <section>
+      <div class="heading"><h2>近来所写</h2><a href={archive}>全部文章　→</a></div>
+      {entries.slice(0,10).map(p => <a class="post" href={p.href}>
+        <div>
+          <div class="meta"><span>{p.category.join(' · ')}</span><time>{p.date.slice(0,10).replaceAll('-','.')}</time></div>
+          <h3>{p.title}</h3>
+          <p>{p.description}</p>
+        </div>
+        {p.picture ? <Image src={p.picture} width={440} height={274} alt="" /> : <span class="arrow" aria-hidden="true">↗</span>}
+      </a>)}
+    </section>
+  </main>
+</BaseLayout>
+<style>
+  header { display:flex; isolation:isolate; flex-direction:column; justify-content:center; padding:0 6%; position:relative; background:#f1eddf; border-radius:6px; overflow:hidden; aspect-ratio:1100/370 }
+  h1 { display:flex; align-items:center; font-weight:600; font-size:clamp(40px,5.4vw,70px); letter-spacing:.09em }
+  h1 span { border:1.5px solid; padding:.15em .16em; border-radius:3px; font:600 .22em/1.1 var(--serif); writing-mode:vertical-rl; color:var(--red); margin-left:.5em }
+  header p { margin-top:14px; font:clamp(15px,1.45vw,19px)/1.95 var(--serif); letter-spacing:.08em }
+  section { max-width:920px; margin:clamp(34px,5vw,62px) auto 90px }
+  .heading,.post { display:flex; justify-content:space-between; align-items:center; gap:36px; border-bottom:1px solid var(--line) }
+  .heading { padding-bottom:18px }
+  .heading a { font-size:14px }
+  h2 { font-size:24px; letter-spacing:.06em }
+  .post { padding:32px 0 }
+  h3 { font-size:clamp(22px,2.2vw,28px); margin:9px 0 }
+  .post p { color:var(--sub); line-height:1.85 }
+  .post img { object-fit:cover; border-radius:4px; width:24%; aspect-ratio:1.6 }
+  .arrow { font:26px var(--serif) }
+  @media(max-width:760px){
+    header { aspect-ratio:auto; padding:30px 7% 45% }
+    .post { padding:24px 0; flex-direction:column-reverse; gap:18px; align-items:stretch }
+    .post img { width:100%; max-height:240px }
+    .arrow { display:none }
+    header p { margin-top:6px; line-height:1.75 }
+  }
+</style>

@@ -1,0 +1,43 @@
+.article-col { width:min(720px,89%); position:relative; margin:55px auto 110px }
+.article-header { margin-bottom:40px }
+.article-title { font-size:clamp(29px,3.4vw,44px); margin-top:16px }
+.article-toc-panel { position:absolute; left:calc(100% + 45px); top:0; height:100%; width:min(220px,calc(50vw - 430px)); font-size:14px; color:var(--sub) }
+.article-toc-panel details { position:sticky; top:40px; max-height:80vh; overflow:auto }
+.article-toc-panel summary { cursor:pointer; color:var(--ink); font-weight:600 }
+.article-toc-panel a { display:block; margin-top:12px }
+.prose { font:19px/2 var(--serif); color:#303b35; overflow-wrap:anywhere }
+.prose p { margin-bottom:1.25em }
+.prose h2,.prose h3,.prose h4 { margin:2em 0 .85em; scroll-margin-top:28px }
+.prose h2 { font-size:1.5em }
+.prose h3 { font-size:1.22em }
+.prose a,.comments a { color:var(--red); text-decoration:underline; text-underline-offset:.18em }
+.prose hr { border:0; border-top:1px solid var(--line); margin:2.5em 0 }
+.prose figure { margin:1.6em 0; text-align:center }
+.prose figure button { cursor:zoom-in; max-width:100%; vertical-align:top }
+.prose img { display:block; height:auto; max-height:78vh; max-width:100%; object-fit:contain; margin:auto; border-radius:5px }
+.prose figcaption { color:var(--sub); margin-top:12px; font:14px/1.6 system-ui,sans-serif }
+.prose blockquote { padding-left:1em; margin:1.5em 0; border-left:3px solid #b06c53 }
+.prose pre,.prose table { display:block; overflow:auto; font-size:.88em }
+.prose pre,.prose td,.prose th { padding:.6em; border:1px solid var(--line) }
+.article-tags { display:flex; gap:1em; flex-wrap:wrap; font-size:14px; color:var(--sub); margin-top:3em }
+.comments { border-top:1px solid var(--line); margin-top:2em; padding-top:2em }
+#lightbox { padding:0; border:0; color:white; background:none; cursor:zoom-out; max-width:98vw; max-height:98dvh }
+#lightbox::backdrop { background:#171e1afa }
+#lightbox img { display:block; width:auto; height:auto; max-width:96vw; max-height:91dvh }
+#lightbox button { position:fixed; top:12px; right:18px; font-size:30px; text-shadow:0 0 5px #000 }
+html:has(#lightbox[open]) { overflow:hidden }
+#back-to-top,#treadmill-entry { position:fixed; right:24px; bottom:24px; left:auto; width:42px; height:42px; background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:50%; box-shadow:0 4px 12px #24352912 }
+#treadmill-entry svg { stroke:currentColor; width:21px; height:21px }
+#back-to-top { visibility:hidden; opacity:0; transform:translateY(5px); transition:all .22s; font-size:20px }
+#back-to-top.visible { opacity:1; visibility:visible; transform:none }
+body[data-treadmill-reading] .prose :is(a,figcaption) { color:#a5c9d0 }
+body[data-treadmill-reading] .prose button { pointer-events:none }
+@media(max-width:1149px) {
+  .article-toc-panel { position:static; width:100%; margin-bottom:24px; padding:12px 16px; background:#eeede4 }
+}
+@media(max-width:680px) {
+  .article-col { margin-top:30px }
+  .article-header { margin-bottom:26px }
+  .prose { font-size:17px; line-height:1.9 }
+  #back-to-top,#treadmill-entry { right:14px; bottom:16px }
+}

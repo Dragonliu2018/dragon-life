@@ -1,0 +1,71 @@
+<button type="button" id="open-search" title="搜索文章 (Ctrl / ⌘ K)" aria-label="搜索文章">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+  </svg>
+</button>
+<dialog id="search" aria-label="搜索文章">
+  <form method="dialog">
+    <input type="search" placeholder="搜索文章、地点或关键词" aria-label="关键词" autofocus />
+    <button aria-label="关闭搜索">×</button>
+  </form>
+  <div id="matches" aria-live="polite"></div>
+</dialog>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#search')!;
+  const input = dialog.querySelector('input')!;
+  const matches = document.getElementById('matches')!;
+  function openSearch() { dialog.showModal(); input.select(); }
+  document.getElementById('open-search')!.onclick = openSearch;
+  window.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && !document.body.dataset.treadmillReading) {
+      e.preventDefault();
+      openSearch();
+    }
+  });
+  dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
+  const base = import.meta.env.BASE_URL;
+  const path = base + 'pagefind/pagefind.js';
+  let indexVersion = '';
+  interface SearchResult { data(): Promise<{url: string; meta: {title: string}}> }
+  async function search(query: string) {
+    const engine = await import(/* @vite-ignore */ path + indexVersion);
+    await engine.options({ baseUrl: base });
+    const { results }: {results: SearchResult[]} = await engine.search(query);
+    return Promise.all(results.slice(0, 30).map(r => r.data()));
+  }
+  let request = 0;
+  async function update() {
+    const id = ++request;
+    const query = input.value.trim();
+    matches.textContent = query ? '正在搜索…' : '';
+    if (!query) return;
+    try {
+      const pages = await search(query);
+      if (id !== request) return;
+      matches.textContent = pages.length ? '' : '没有找到相关文章';
+      for (const page of pages) {
+        const link = document.createElement('a');
+        link.href = page.url;
+        link.textContent = page.meta.title;
+        matches.append(link);
+      }
+    } catch {
+      if (id === request) matches.textContent = '暂时无法搜索，请稍后重试。';
+    }
+  }
+  input.oninput = update;
+  if (import.meta.hot) import.meta.hot.on('blog:pagefind-update', ({version}) => {
+    indexVersion = '?v=' + version;
+    if (dialog.open) void update();
+  });
+</script>
+<style>
+  #open-search { display:grid; place-items:center; width:38px; height:38px; border:1px solid var(--line); border-radius:50% }
+  dialog { margin:12vh auto; width:min(540px,92vw); border:0; padding:0; border-radius:14px; background:var(--paper); color:var(--ink) }
+  dialog::backdrop { background:#18241f66; backdrop-filter:blur(5px) }
+  form { display:flex; padding:12px 20px; gap:16px }
+  form button { font-size:26px }
+  input { border:none; background:none; flex:1; outline:none; min-width:0; color:inherit; font-size:17px }
+  #matches:not(:empty) { border-top:1px solid var(--line); padding:15px 20px; overflow:auto; max-height:55vh }
+  #matches :global(a) { display:block; padding:9px 0 }
+</style>
